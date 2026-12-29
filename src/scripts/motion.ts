@@ -6,8 +6,12 @@ import Lenis from 'lenis';
 import { applyTheme, pageTheme, type Theme } from './theme';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const touch = matchMedia('(pointer: coarse)').matches;
+const enter = touch ? 'top 98%' : 'top 92%';
+const pace = touch ? 0.6 : 1;
 let lenis: Lenis | undefined;
 let context: gsap.Context | undefined;
 let watcher: IntersectionObserver | undefined;
@@ -35,10 +39,10 @@ function reveal() {
         gsap.from(chars ? self.chars : self.lines, {
           yPercent: 135,
           rotate: chars ? 8 : 0,
-          duration: 0.9,
+          duration: 0.9 * pace,
           ease: 'expo.out',
-          stagger: chars ? 0.028 : 0.08,
-          scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none reverse' },
+          stagger: (chars ? 0.028 : 0.08) * pace,
+          scrollTrigger: { trigger: el, start: touch ? 'top 98%' : 'top 90%', toggleActions: 'play none none reverse' },
         }),
     });
   });
@@ -58,10 +62,10 @@ function reveal() {
       scale: 1,
       autoAlpha: 1,
       ...(kind === 'clip' && { clipPath: 'inset(0% 0 0 0)' }),
-      duration: 1,
-      delay: Number(el.dataset.delay ?? 0),
+      duration: pace,
+      delay: Number(el.dataset.delay ?? 0) * (touch ? 0.3 : 1),
       ease: 'expo.out',
-      scrollTrigger: { trigger: el, start: 'top 92%', toggleActions: 'play none none reverse' },
+      scrollTrigger: { trigger: el, start: enter, toggleActions: touch ? 'play none none none' : 'play none none reverse' },
     });
   });
 }
@@ -169,7 +173,41 @@ function setup() {
   document.fonts.ready.then(() => ScrollTrigger.refresh());
 }
 
+const spots = new Map<string, number>();
+let returning = false;
+
+document.addEventListener('astro:before-preparation', (event) => {
+  spots.set(event.from.pathname, scrollY);
+  returning = event.navigationType === 'traverse';
+  const load = event.loader;
+  event.loader = async () => {
+    await load();
+    const posters = [...event.newDocument.querySelectorAll<HTMLImageElement>('img.poster')].map((poster) => {
+      const image = new Image();
+      image.src = poster.getAttribute('src')!;
+      return image.decode();
+    });
+    await Promise.race([Promise.allSettled(posters), new Promise((done) => setTimeout(done, 400))]);
+  };
+});
+
+function resume() {
+  if (!returning) return;
+  returning = false;
+  const top = spots.get(location.pathname);
+  if (top === undefined) return;
+  requestAnimationFrame(() => {
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+    if (!lenis) return scrollTo(0, top);
+    lenis.resize();
+    lenis.scrollTo(top, { immediate: true, force: true });
+    ScrollTrigger.update();
+  });
+}
+
 document.addEventListener('astro:page-load', setup);
+document.addEventListener('astro:page-load', resume);
 document.addEventListener('astro:before-swap', () => {
   watcher?.disconnect();
   context?.revert();

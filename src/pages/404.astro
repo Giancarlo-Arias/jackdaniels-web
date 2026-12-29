@@ -1,11 +1,26 @@
 ---
+import BottleStage from '@/components/BottleStage';
 import MainLayout from '@/layouts/MainLayout.astro';
+import { getFlavors, toBottle } from '@/scripts/flavors';
+
+const flavors = await getFlavors();
+const barrel = flavors.find((flavor) => flavor.id === 'single-barrel')!;
 ---
 
-<MainLayout title="Página no encontrada | Jack Daniel's" description="Esta página no existe.">
-  <section class="wrap grid min-h-svh place-content-center justify-items-center text-center">
-    <h1 class="title" data-split="chars">Barrica vacía</h1>
-    <p class="lead mt-4" data-reveal>La página que buscas no existe.</p>
-    <a href="/" class="btn-solid mt-8" data-reveal>Volver al inicio</a>
+<MainLayout title="Página no encontrada | Jack Daniel's" description="Esta página no existe." theme={barrel.theme}>
+  <section class="wrap flex min-h-svh flex-col items-center justify-center pt-24 pb-10 text-center">
+    <div class="relative grid w-full grid-cols-[1fr_minmax(9rem,18rem)_1fr] items-center">
+      <span aria-hidden="true" class="giant justify-self-end text-[clamp(7rem,26vw,22rem)] text-accent" data-reveal="left">4</span>
+      <div class="h-[46svh]" data-reveal="scale">
+        <BottleStage client:load bottles={[toBottle(barrel)]} label="Botella de Single Barrel girando en el lugar del cero. Arrastra para girarla." />
+      </div>
+      <span aria-hidden="true" class="giant justify-self-start text-[clamp(7rem,26vw,22rem)] text-accent" data-reveal="right">4</span>
+    </div>
+    <h1 class="title mt-8 text-[min(9.5vw,6rem)]!" data-split="chars">Barrica vacía</h1>
+    <p class="lead mt-4" data-reveal data-delay="0.2">Error 404: la página que buscas no existe o cambió de lugar.</p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3" data-reveal data-delay="0.3">
+      <a href="/" class="btn-solid">Volver al inicio</a>
+      <a href="/sabores" class="btn-ghost">Ver los sabores</a>
+    </div>
   </section>
 </MainLayout>

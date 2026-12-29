@@ -1,5 +1,10 @@
 import * as Shading from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { lite } from './device';
+
+const STEPS = lite ? 20 : 28;
+const STRIDE = lite ? 0.04 : 0.028;
+const REFINE = 5;
 
 const {
   Break, Fn, If, Loop, abs, asin, atan, cameraPosition, clamp, cos, dot, exp, float, length, max, min, mix, modelWorldMatrix,
@@ -96,15 +101,15 @@ export function createMaterials(settings: Settings, profile: THREE.Texture, stud
   const march = Fn(([origin, dir]: Node[]) => {
     const inside = float(0.02).toVar();
     const t = float(0.02).toVar();
-    Loop(28, () => {
+    Loop(STEPS, () => {
       const d = distanceTo(origin.add(dir.mul(t))).toVar();
       If(d.greaterThan(0), () => {
         Break();
       });
       inside.assign(t);
-      t.addAssign(max(d.mul(-0.85), 0.028));
+      t.addAssign(max(d.mul(-0.85), STRIDE));
     });
-    Loop(5, () => {
+    Loop(REFINE, () => {
       const mid = inside.add(t).mul(0.5).toVar();
       If(distanceTo(origin.add(dir.mul(mid))).greaterThan(0), () => {
         t.assign(mid);

@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import type { Flavor } from '@/scripts/flavors';
+
+type Props = { flavor: Flavor };
+const { flavor } = Astro.props;
+---
+
+<section class="wrap py-14" aria-labelledby="barrel-title">
+  <div class="panel grid items-center gap-8 overflow-clip bg-radial from-glow/20 to-transparent p-6 sm:p-10 md:grid-cols-[1.3fr_0.7fr]">
+    <div data-scene>
+      <h2 id="barrel-title" class="text-4xl leading-none sm:text-5xl" data-split>Una barrica entera</h2>
+      <p class="giant mt-6 text-[clamp(7rem,22vw,15rem)] text-accent"><span data-num="240">240</span></p>
+      <p data-pop class="font-display text-2xl font-black uppercase">botellas, más o menos</p>
+      <p data-pop class="lead mt-4">El programa Single Barrel permite elegir una barrica completa y recibirla embotellada a tu nombre.</p>
+      <a data-pop href={`/sabores/${flavor.id}`} class="btn-ghost mt-6">Ver {flavor.name}</a>
+    </div>
+    <div class="h-72 md:h-[26rem]" data-reveal="scale">
+      <Image src={flavor.render} alt={`Botella de ${flavor.name}`} widths={[320, 480, 720]} sizes="(min-width: 768px) 20rem, 60vw" class="bob mx-auto h-full w-auto object-contain" />
+    </div>
+  </div>
+</section>

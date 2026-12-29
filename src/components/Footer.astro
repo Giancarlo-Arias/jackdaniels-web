@@ -1,14 +1,45 @@
-<footer class="relative mt-24">
-  <div class="bg-deep/85 pt-16 pb-10 backdrop-blur">
-    <div class="wrap">
-      <p class="title max-w-[14ch] font-display font-black uppercase" data-split>Bebe con calma. Bebe con responsabilidad.</p>
-      <div class="mt-12 flex flex-col gap-6 border-t border-ink/15 pt-8 sm:flex-row sm:items-end sm:justify-between" data-reveal>
-        <p class="max-w-[60ch] text-sm text-ink/70">Concepto de diseño no oficial, sin relación con Brown-Forman. Jack Daniel’s y Old No. 7 son marcas de sus dueños. Botellas y etiquetas recreadas en 3D para este concepto.</p>
-        <ul class="flex gap-2 text-sm font-semibold">
-          <li><a class="btn-ghost" href="/sabores">Sabores</a></li>
-          <li><a class="btn-ghost" href="/historia">Historia</a></li>
-        </ul>
+---
+import { getFlavors } from '@/scripts/flavors';
+
+const flavors = await getFlavors();
+const explore = [
+  { href: '/', label: 'Inicio' },
+  { href: '/sabores', label: 'Sabores' },
+  { href: '/historia', label: 'Historia' },
+  { href: '/historia#servir', label: 'Cómo se sirve' },
+];
+const link = 'inline-flex min-h-10 items-center text-ink/80 transition-colors hover:text-accent';
+---
+
+<footer class="relative mt-24 border-t border-ink/15 bg-deep/90">
+  <div class="wrap pt-16">
+    <h2 class="title text-[min(8vw,7rem)]!" data-split>
+      <span class="block whitespace-nowrap">Bebe con calma.</span>
+      <span class="block whitespace-nowrap text-accent">Bebe con responsabilidad.</span>
+    </h2>
+    <div class="mt-12 grid gap-10 border-t border-ink/15 pt-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1.6fr]">
+      <div data-reveal>
+        <p class="font-display text-3xl leading-none font-black uppercase">Jack Daniel’s</p>
+        <p class="mt-3 max-w-[44ch] text-sm text-ink/70">Concepto de diseño no oficial, sin relación con Brown-Forman. Las marcas son de sus dueños. Botellas, etiquetas y vasos recreados en 3D.</p>
+        <p class="mt-5 inline-flex items-center gap-3 text-sm font-semibold">
+          <span class="grid size-11 place-items-center rounded-full border-2 border-accent font-display text-lg font-black text-accent">18+</span>
+          Solo para mayores de edad
+        </p>
       </div>
+      <nav aria-label="Explorar" data-reveal data-delay="0.1">
+        <p class="text-xs font-semibold text-accent">Explora</p>
+        <ul class="mt-3 text-sm font-semibold">
+          {explore.map((item) => <li><a class={link} href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+      <nav aria-label="Sabores" data-reveal data-delay="0.2" class="sm:col-span-2 lg:col-span-1">
+        <p class="text-xs font-semibold text-accent">Sabores</p>
+        <ul class="mt-3 grid grid-cols-2 gap-x-4 text-sm font-semibold">
+          {flavors.map((flavor) => <li><a class={link} href={`/sabores/${flavor.id}`}>{flavor.name}</a></li>)}
+        </ul>
+      </nav>
     </div>
+    <p class="mt-10 border-t border-ink/15 py-6 text-sm text-ink/60">Lynchburg, Tennessee</p>
   </div>
+  <p aria-hidden="true" class="giant overflow-clip pb-2 text-center text-[13.5vw] text-ink/8" data-reveal>Jack Daniel’s</p>
 </footer>

@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import * as THREE from 'three/webgpu';
 import { createBlur, type Layer } from './blur';
+import { lite } from './device';
 
 export type Motion = { drag: number; velocity: number; dragging: boolean; x: number; tilt: number };
 export type View = { slot: number; side: number; dim: number; reach: number };
@@ -60,7 +61,7 @@ type Props = {
 export default function Rig({ actors, place, view, direction, motion, need, onReady, onGone }: Props) {
   const calm = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)'), []);
   const blur = useMemo(() => createBlur(), []);
-  const state = useRef({ time: 0, started: false });
+  const state = useRef({ time: 0, started: false, skip: false });
   useEffect(() => () => blur.dispose(), [blur]);
 
   useFrame(({ gl, scene, camera }, frameDelta) => {
@@ -121,7 +122,7 @@ export default function Rig({ actors, place, view, direction, motion, need, onRe
       const moving = Math.sin(Math.min(away, 1) * Math.PI);
       node.position.set(actor.place * v.slot, (1 - scale) * MIDDLE, (lead ? 0.9 : -0.9) * moving);
       node.scale.setScalar(scale);
-      node.rotation.y = actor.angle - direction.current * moving * 0.55 + (still ? 0 : scrollY * 0.0035 * focus);
+      node.rotation.y = actor.angle - direction.current * moving * 0.55;
       node.rotation.z += ((still ? 0 : -m.tilt * focus) - node.rotation.z) * 0.06;
 
       const turn = actor.turned === null ? 0 : THREE.MathUtils.clamp(node.rotation.y - actor.turned, -0.3, 0.3);
@@ -150,7 +151,9 @@ export default function Rig({ actors, place, view, direction, motion, need, onRe
       if (node.visible) layers.push({ node, turn: still ? 0 : turn, shift: still ? 0 : shift });
     });
 
-    blur.render(gl as unknown as THREE.WebGPURenderer, scene as unknown as THREE.Scene, camera, layers);
+    const busy = m.dragging || layers.some((layer) => Math.abs(layer.turn) > 0.004 || Math.abs(layer.shift) > 0.002);
+    s.skip = lite && !busy && !s.skip;
+    if (!s.skip) blur.render(gl as unknown as THREE.WebGPURenderer, scene as unknown as THREE.Scene, camera, lite ? [] : layers);
     if (!s.started && centred && actors.current.size >= need) {
       s.started = true;
       onReady();

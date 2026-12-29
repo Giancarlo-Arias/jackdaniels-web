@@ -1,0 +1,145 @@
+---
+import { Image } from 'astro:assets';
+import BottleModal from '@/components/BottleModal.astro';
+import Slider from '@/components/Slider.astro';
+import cola from '@/assets/serves/cola.webp';
+import honey from '@/assets/serves/honey.webp';
+import lynchburg from '@/assets/serves/lynchburg.webp';
+import rocks from '@/assets/serves/rocks.webp';
+import { getFlavors } from '@/scripts/flavors';
+
+const flavors = await getFlavors();
+const serves = [
+  { name: 'Con hielo', note: 'Tal cual es.', image: rocks, tint: '#eca64a', alt: 'Vaso bajo con whiskey y un cubo grande de hielo', flavor: 'old-no-7', needs: [['Whiskey Old No. 7', '45 ml'], ['Cubo de hielo grande', '1']], steps: ['Hielo en un vaso bajo.', 'Echa el whiskey.'] },
+  { name: 'Jack y cola', note: 'El de siempre.', image: cola, tint: '#ff7d4a', alt: 'Vaso alto con cola, hielo y una rodaja de limón', flavor: 'old-no-7', needs: [['Whiskey Old No. 7', '45 ml'], ['Cola', '120 ml'], ['Rodaja de limón', '1']], steps: ['Vaso alto con hielo.', 'Echa whiskey y cola.', 'Remueve y pon limón.'] },
+  { name: 'Lynchburg lemonade', note: 'Con nombre de pueblo.', image: lynchburg, tint: '#f0d23e', alt: 'Vaso alto con limonada, hielo, limón y pajilla', flavor: 'old-no-7', needs: [['Whiskey Old No. 7', '30 ml'], ['Licor de naranja', '30 ml'], ['Limón con azúcar', '30 ml'], ['Soda de limón', '120 ml']], steps: ['Vaso alto con hielo.', 'Todo menos la soda.', 'Completa con soda.'] },
+  { name: 'Honey y limonada', note: 'Dulce y bien fría.', image: honey, tint: '#ffbe3d', alt: 'Vaso con limonada de miel, hielo y una rodaja de limón', flavor: 'tennessee-honey', needs: [['Tennessee Honey', '45 ml'], ['Limonada', '120 ml'], ['Rodaja de limón', '1']], steps: ['Vaso con hielo.', 'Honey y limonada.', 'Remueve y pon limón.'] },
+].map((serve) => ({ ...serve, bottle: flavors.find((flavor) => flavor.id === serve.flavor)! }));
+const bottles = [...new Set(serves.map((serve) => serve.bottle))];
+const face = 'face overflow-clip rounded-3xl border border-(--tint)/30 bg-[color-mix(in_oklab,var(--tint)_9%,var(--deep))]';
+const label = 'text-xs font-bold tracking-widest text-(--tint) uppercase';
+---
+
+<section id="servir" class="wrap scroll-mt-24 py-16" aria-labelledby="serves-title">
+  <h2 id="serves-title" class="title" data-split>Cómo se sirve</h2>
+  <p class="lead mt-4" data-reveal>Cuatro bebidas fáciles, con lo que lleva cada una y cómo se prepara.</p>
+  <div class="mt-10">
+    <Slider label="Formas de servir" names={serves.map((serve) => serve.name)} until="xl" track="xl:grid-cols-4 xl:gap-4">
+      {serves.map((serve, index) => (
+        <li data-flip-host class="flex w-[82%] shrink-0 snap-start py-2 sm:w-[46%] lg:w-[31%] xl:w-auto" style={`--tint:${serve.tint}`} data-scene data-delay={index * 0.12}>
+          <article class="flip group relative aspect-[3/4.5] w-full cursor-pointer" data-flip>
+            <button type="button" data-turn aria-expanded="false" aria-label={`Receta de ${serve.name}`} class="absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-full border border-ink/25 bg-deep/55 text-ink/80 transition-[opacity,scale] duration-200 active:scale-[0.92] [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:focus-visible:opacity-100">
+              <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.900-3.900M4 13a8 8 0 0 0 14.900 3.900" /><path d="M4.500 3.500v4h4M19.500 20.500v-4h-4" /></svg>
+            </button>
+            <div class="flip-inner relative size-full">
+              <div class={face}>
+                <div class="h-[76%] overflow-clip [mask-image:linear-gradient(to_bottom,#000_72%,transparent)]">
+                  <div data-zoom class="h-full">
+                    <Image src={serve.image} alt={serve.alt} widths={[360, 560, 800]} sizes="(min-width: 1280px) 24rem, 90vw" class="size-full object-cover" />
+                  </div>
+                </div>
+                <div class="absolute inset-x-0 bottom-0 p-4">
+                  <h3 data-pop class="truncate text-2xl leading-none min-[24rem]:text-[1.7rem]">{serve.name}</h3>
+                  <p data-pop class="mt-2 truncate text-sm text-ink/75">{serve.note}</p>
+                </div>
+              </div>
+              <div class={`${face} back`} data-back inert>
+                <Image src={serve.image} alt="" widths={[360]} sizes="20rem" class="absolute inset-0 size-full scale-125 object-cover opacity-20 blur-xl" />
+                <div class="relative flex h-full flex-col gap-3 p-4">
+                  <p class="truncate pr-10 font-display text-xl leading-none font-black uppercase">{serve.name}</p>
+                  <div>
+                    <p class={label}>Necesitas</p>
+                    <ul class="mt-1 divide-y divide-ink/15 text-sm">
+                      {serve.needs.map(([part, amount]) => (
+                        <li class="flex items-baseline justify-between gap-3 py-1 whitespace-nowrap"><span class="truncate">{part}</span><span class="shrink-0 font-bold text-(--tint)">{amount}</span></li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <p class={label}>Cómo se prepara</p>
+                    <ol class="mt-1.5 grid gap-1.5 text-sm">
+                      {serve.steps.map((step, i) => (
+                        <li class="flex gap-2.5 whitespace-nowrap"><span aria-hidden="true" class="grid size-5 shrink-0 place-items-center rounded-full bg-(--tint) text-xs font-bold text-deep">{i + 1}</span><span>{step}</span></li>
+                      ))}
+                    </ol>
+                  </div>
+                  <div class="relative min-h-0 flex-1 overflow-clip rounded-2xl [container-type:size]">
+                    <Image src={serve.image} alt="" widths={[360, 560]} sizes="(min-width: 1280px) 20rem, 80vw" class="absolute inset-0 size-full object-cover object-[center_60%] [@container(max-height:4.5rem)]:hidden" />
+                  </div>
+                  <button type="button" data-open={`botella-${serve.flavor}`} data-thumb aria-label={`Ver la botella ${serve.bottle.name}`} class="group/bottle flex min-h-12 shrink-0 cursor-pointer items-center gap-3 rounded-full border border-ink/20 bg-deep/70 py-1 pr-4 pl-4 text-left text-sm font-semibold transition-[border-color,scale] duration-200 hover:border-(--tint) active:scale-[0.97]">
+                    <Image src={serve.bottle.render} alt="" widths={[64, 128]} sizes="2rem" class="h-10 w-auto object-contain transition-[scale,rotate] duration-200 group-hover/bottle:scale-125 group-hover/bottle:-rotate-6" />
+                    <span class="truncate">{serve.bottle.name}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </li>
+      ))}
+    </Slider>
+  </div>
+  {bottles.map((flavor) => <BottleModal flavor={flavor} />)}
+</section>
+
+<style>
+  .flip {
+    perspective: 1200px;
+  }
+  .flip-inner {
+    transform-style: preserve-3d;
+    transition: transform 0.65s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  .flip:global([data-turned]) .flip-inner {
+    transform: rotateY(180deg);
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+  }
+  .back {
+    transform: rotateY(180deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flip-inner {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-flip-host]').forEach((host) => {
+      const card = host.querySelector<HTMLElement>('[data-flip]')!;
+      const back = card.querySelector<HTMLElement>('[data-back]')!;
+      const button = card.querySelector<HTMLButtonElement>('[data-turn]')!;
+      let wait = 0;
+      const turn = (turned: boolean) => {
+        clearTimeout(wait);
+        card.toggleAttribute('data-turned', turned);
+        back.inert = !turned;
+        button.setAttribute('aria-expanded', String(turned));
+      };
+      host.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse') wait = window.setTimeout(() => turn(true), 130);
+      });
+      host.addEventListener('pointerleave', (event) => {
+        if (event.pointerType === 'mouse' && !document.documentElement.dataset.vt && !document.querySelector('dialog[data-modal][open]')) turn(false);
+      });
+      document.querySelector(`#${card.querySelector<HTMLElement>('[data-open]')!.dataset.open}`)!.addEventListener('modal-closed', () =>
+        setTimeout(() => {
+          if (matchMedia('(hover: hover) and (pointer: fine)').matches && !host.matches(':hover') && !host.querySelector(':focus-visible')) turn(false);
+        }, 80),
+      );
+      host.addEventListener('click', (event) => {
+        if ((event.target as Element).closest('[data-open]') || (event as PointerEvent).pointerType === 'mouse') return;
+        turn(!card.hasAttribute('data-turned'));
+      });
+      button.addEventListener('focus', () => button.matches(':focus-visible') && turn(true));
+      host.addEventListener('focusout', (event) => {
+        const next = event.relatedTarget as Element | null;
+        if (next && !host.contains(next) && !next.contains(host) && !next.closest('dialog')) turn(false);
+      });
+    });
+  });
+</script>

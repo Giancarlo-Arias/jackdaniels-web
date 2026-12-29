@@ -2,6 +2,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import * as THREE from 'three/webgpu';
 import Bottle, { Loaded, preload, type BottleData } from './bottle/Bottle';
+import { lite } from './bottle/device';
 import Rig, { type Actors, type Motion, type View } from './bottle/Rig';
 
 export type { BottleData };
@@ -54,7 +55,11 @@ export default function BottleStage({ bottles, stage, label }: Props) {
 
   useEffect(() => {
     const wanted = bottles.filter((item) => (hero ? Math.abs(place.current(item.id)) <= (ready ? 2 : 1) : item.id === shown)).map((item) => item.id);
-    setCast((list) => (wanted.every((id) => list.includes(id)) ? list : [...new Set([...list, ...wanted])]));
+    const add = () => setCast((list) => (wanted.every((id) => list.includes(id)) ? list : [...new Set([...list, ...wanted])]));
+    const near = wanted.filter((id) => Math.abs(place.current(id)) <= 1);
+    if (!lite || !ready || near.some((id) => !actors.current.has(id))) return add();
+    const later = setTimeout(add, 1700);
+    return () => clearTimeout(later);
   }, [bottles, hero, shown, ready]);
 
   const swap = useCallback((id: string) => setShown(id), []);
@@ -65,7 +70,7 @@ export default function BottleStage({ bottles, stage, label }: Props) {
   }, [hero]);
 
   useEffect(() => {
-    if (ready) bottles.forEach(preload);
+    if (ready && !lite) bottles.forEach(preload);
   }, [ready, bottles]);
 
   useEffect(() => {
@@ -133,7 +138,7 @@ export default function BottleStage({ bottles, stage, label }: Props) {
         aria-hidden="true"
         className={`pointer-events-none ${hero ? '[mask-image:linear-gradient(90deg,transparent_13%,#000_21%,#000_79%,transparent_87%)] sm:[mask-image:linear-gradient(90deg,transparent_4%,#000_17%,#000_83%,transparent_96%)]' : '[mask-image:linear-gradient(90deg,transparent,#000_20%,#000_80%,transparent)]'}`}
         style={{ position: 'absolute', left: hero ? '-20%' : '-30%', top: '-3%', width: hero ? '140%' : '160%', height: '106%', opacity: ready ? 1 : 0, transition: 'opacity 0.6s ease' }}
-        dpr={[1, 1.75]}
+        dpr={lite ? [1, 1.25] : [1, 1.75]}
         resize={{ offsetSize: true }}
         frameloop={visible ? 'always' : 'never'}
         camera={{ fov: 22.6, position: [0, 1.9, 8.4] }}

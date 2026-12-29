@@ -17,6 +17,7 @@ const local = (name: string, cssVariable: string, file: string, weights: (400 | 
 });
 
 export default defineConfig({
+  site: 'https://jackdaniels-web.vercel.app',
   devToolbar: { enabled: false },
   integrations: [react()],
   fonts: [

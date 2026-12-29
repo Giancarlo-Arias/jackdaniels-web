@@ -1,0 +1,22 @@
+---
+import Rail from '@/components/Rail.astro';
+import alambique from '@/assets/history/alambique.webp';
+import botella from '@/assets/history/botella.webp';
+import candado from '@/assets/history/candado.webp';
+import etiqueta from '@/assets/history/etiqueta.webp';
+import llave from '@/assets/history/llave.webp';
+import medalla from '@/assets/history/medalla.webp';
+import placa from '@/assets/history/placa.webp';
+
+const moments = [
+  { mark: 1866, title: 'La fecha de la etiqueta', text: 'La botella dice 1866 (o fue 1875).', image: etiqueta, alt: 'Etiqueta negra de Old No. 7' },
+  { mark: 1897, title: 'La botella cuadrada', text: 'La forma que hoy la distingue.', image: botella, alt: 'Botella cuadrada de Old No. 7' },
+  { mark: 1904, title: 'Oro en San Luis', text: 'Medalla en la Feria Mundial.', image: medalla, alt: 'Medalla de oro con cinta roja' },
+  { mark: 1910, title: 'Ley seca en Tennessee', text: 'El estado prohíbe el alcohol.', image: candado, alt: 'Barrica encadenada con un candado' },
+  { mark: 1938, title: 'Vuelve a Lynchburg', text: 'Con Lem Motlow al frente.', image: alambique, alt: 'Alambique de cobre' },
+  { mark: 1956, title: 'Nuevos dueños', text: 'La compra Brown-Forman.', image: llave, alt: 'Llave antigua de bronce' },
+  { mark: 1972, title: 'Patrimonio', text: 'Entra al Registro Histórico.', image: placa, alt: 'Placa de bronce del Registro Nacional' },
+];
+---
+
+<Rail id="timeline-title" title={['Año por año']} label="Línea de tiempo" stops={moments} order={1} />

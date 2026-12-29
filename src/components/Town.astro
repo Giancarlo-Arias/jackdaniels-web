@@ -1,0 +1,22 @@
+---
+const facts = [
+  { big: 'Cueva', title: 'El agua', text: 'Sale de un manantial dentro de una cueva de piedra caliza, que la filtra y la deja sin hierro.' },
+  { big: 'Seco', title: 'El condado', text: 'En el condado de Moore se destila, pero la venta de alcohol sigue muy restringida.' },
+  { big: '2013', title: 'La ley', text: 'Desde ese año, para llamarse Tennessee Whiskey hay que suavizar en carbón de arce.' },
+];
+---
+
+<section class="wrap py-14" aria-labelledby="town-title">
+  <h2 id="town-title" class="title" data-split>Lynchburg</h2>
+  <ul class="mt-10 divide-y divide-ink/15 border-y border-ink/15">
+    {facts.map((fact) => (
+      <li class="grid items-center gap-x-8 gap-y-2 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]" data-scene>
+        <p aria-hidden="true" class="giant text-[clamp(4.5rem,11vw,9rem)] text-accent">{fact.big}</p>
+        <div>
+          <h3 data-pop class="text-3xl leading-none">{fact.title}</h3>
+          <p data-pop class="lead mt-3">{fact.text}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>

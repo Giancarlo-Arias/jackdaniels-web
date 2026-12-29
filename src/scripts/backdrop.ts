@@ -86,12 +86,13 @@ export function startBackdrop(canvas: HTMLCanvasElement) {
   const colors = { bg: rgb('#14100d'), deep: rgb('#050403'), glow: rgb('#d0791c') };
   const target = { ...colors };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const lite = matchMedia('(pointer: coarse), (max-width: 40rem)').matches;
   let time = 8;
   let last = 0;
   let pending = 60;
 
   const resize = () => {
-    const scale = Math.min(devicePixelRatio, 1.5) * 0.55;
+    const scale = lite ? 0.45 : Math.min(devicePixelRatio, 1.5) * 0.55;
     canvas.width = Math.round(innerWidth * scale);
     canvas.height = Math.round(innerHeight * scale);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -109,7 +110,7 @@ export function startBackdrop(canvas: HTMLCanvasElement) {
 
   const frame = (now: number) => {
     requestAnimationFrame(frame);
-    if (now - last < 40 || (reduced.matches && pending <= 0)) return;
+    if (now - last < (lite ? 66 : 40) || (reduced.matches && pending <= 0)) return;
     pending--;
     const delta = Math.min(now - last, 100) / 1000;
     last = now;

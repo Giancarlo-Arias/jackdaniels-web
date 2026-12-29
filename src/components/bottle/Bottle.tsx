@@ -6,8 +6,11 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import data from '@/assets/models/shapes.json';
 import studioUrl from '@/assets/models/studio.hdr?url&no-inline';
-import { createActor, type Actors } from './Rig';
+import { LabelLoader } from './loader';
+import { createActor, type Actor, type Actors } from './Rig';
 import { createCap, createMaterials, createPaper } from './shaders';
+
+const queues = new WeakMap<object, Promise<unknown>>();
 
 export type BottleData = {
   id: string;
@@ -65,12 +68,12 @@ const textures = (bottle: BottleData) => [bottle.label, bottle.neck, bottle.labe
 
 export function preload(bottle: BottleData) {
   useLoader.preload(GLTFLoader, bottle.model);
-  useLoader.preload(THREE.TextureLoader, textures(bottle));
+  useLoader.preload(LabelLoader, textures(bottle));
 }
 
 export function Loaded({ bottle, onLoad }: { bottle: BottleData; onLoad: (id: string) => void }) {
   useLoader(GLTFLoader, bottle.model);
-  useLoader(THREE.TextureLoader, textures(bottle));
+  useLoader(LabelLoader, textures(bottle));
   useEffect(() => onLoad(bottle.id), [bottle.id, onLoad]);
   return null;
 }
@@ -79,10 +82,11 @@ type Props = { bottle: BottleData; actors: RefObject<Actors> };
 
 export default function Bottle({ bottle, actors }: Props) {
   const gltf = useLoader(GLTFLoader, bottle.model);
-  const maps = useLoader(THREE.TextureLoader, textures(bottle)) as THREE.Texture[];
+  const maps = useLoader(LabelLoader, textures(bottle)) as THREE.Texture[];
   const studio = useLoader(HDRLoader, studioUrl);
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
+  const camera = useThree((state) => state.camera);
   const group = useRef<THREE.Group>(null);
   const shape = data[bottle.shape];
 
@@ -137,13 +141,31 @@ export default function Bottle({ bottle, actors }: Props) {
 
   useEffect(() => {
     const list = actors.current;
-    const actor = createActor(group.current!, materials.uniforms, [paper.label, paper.neck]);
-    list.set(bottle.id, actor);
+    const node = group.current!;
+    let actor: Actor | undefined;
+    let alive = true;
+    const join = () => {
+      if (!alive) return;
+      actor = createActor(node, materials.uniforms, [paper.label, paper.neck]);
+      list.set(bottle.id, actor);
+    };
+    const next = (queues.get(gl) ?? Promise.resolve())
+      .then(() => {
+        if (!alive) return;
+        node.visible = true;
+        const compiled = (gl as unknown as THREE.WebGPURenderer).compileAsync(node, camera, scene as unknown as THREE.Scene);
+        node.visible = false;
+        return compiled;
+      })
+      .then(join, join);
+    queues.set(gl, next);
     return () => {
+      alive = false;
+      if (!actor) return;
       gsap.killTweensOf(actor);
       list.delete(bottle.id);
     };
-  }, [actors, bottle.id, materials, paper]);
+  }, [actors, bottle.id, materials, paper, gl, camera, scene]);
 
   return (
     <group ref={group} visible={false}>

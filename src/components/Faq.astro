@@ -1,0 +1,42 @@
+---
+const questions = [
+  { ask: '¿Es bourbon?', answer: 'Comparte las reglas de la mezcla y de la barrica, pero suma un paso: el suavizado en carbón de arce antes de añejar. Por eso se presenta como Tennessee Whiskey.' },
+  { ask: '¿Qué significa Old No. 7?', answer: 'No hay una respuesta segura. Un biógrafo sostiene que era el número de registro de la destilería, y circulan otras versiones.' },
+  { ask: '¿Cuántos años se añeja?', answer: 'No sigue un plazo fijo: cada barrica se prueba hasta que está lista, por lo general entre cuatro y siete años.' },
+  { ask: '¿Cómo se toma solo?', answer: 'A temperatura ambiente, sin hielo ni mezcla. Single Barrel y Bonded, los de más grado, se prestan para eso.' },
+  { ask: '¿Se vence?', answer: 'El Old No. 7 no se vence. Guárdalo cerrado, de pie y lejos del sol.' },
+];
+---
+
+<section class="wrap grid gap-10 py-16 lg:grid-cols-[1fr_1.3fr]" aria-labelledby="faq-title">
+  <h2 id="faq-title" class="title lg:sticky lg:top-28 lg:self-start" data-split>Preguntas frecuentes</h2>
+  <div class="space-y-3">
+    {questions.map((item, index) => (
+      <div data-reveal data-delay={index * 0.06}>
+        <details name="faq" class="faq panel group px-5 sm:px-6" open={index === 0}>
+          <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+            {item.ask}
+            <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-full border border-accent/50 bg-accent/15 text-xl text-accent transition-[rotate] duration-300 group-open:rotate-45">+</span>
+          </summary>
+          <p class="max-w-[60ch] pb-5 text-ink/85">{item.answer}</p>
+        </details>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .faq {
+    interpolate-size: allow-keywords;
+  }
+  .faq::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.3s cubic-bezier(0.23, 1, 0.32, 1),
+      content-visibility 0.3s allow-discrete;
+  }
+  .faq[open]::details-content {
+    block-size: auto;
+  }
+</style>

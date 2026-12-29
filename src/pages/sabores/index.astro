@@ -10,7 +10,10 @@ const flavors = await getFlavors();
 
 <MainLayout title="Sabores | Jack Daniel's" description="Los ocho sabores y expresiones: whiskey clásico, licores y botellas especiales.">
   <section class="wrap pt-36 pb-16">
-    <h1 class="title max-w-[12ch]" data-split>Ocho botellas, ocho caracteres</h1>
+    <h1 class="title text-[min(10.5vw,7rem)]!" data-split>
+      <span class="block whitespace-nowrap">Ocho botellas,</span>
+      <span class="block whitespace-nowrap text-accent">ocho caracteres</span>
+    </h1>
     <p class="lead mt-6 mb-12" data-reveal>Desde el clásico de etiqueta negra hasta los licores de fruta y las botellas de una sola barrica.</p>
     <Lineup flavors={flavors} heading="h2" />
   </section>

@@ -1,12 +1,13 @@
 ---
-type Props = { label: string; names: string[]; until: 'sm' | 'md' | 'lg'; track?: string };
+type Props = { label: string; names: string[]; until: 'sm' | 'md' | 'lg' | 'xl'; track?: string };
 const { label, names, until, track } = Astro.props;
 const layout = {
   sm: 'sm:mx-0 sm:grid sm:overflow-visible sm:px-0',
   md: 'sm:-mx-8 sm:scroll-px-8 sm:px-8 md:mx-0 md:grid md:overflow-visible md:px-0',
   lg: 'sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:overflow-visible lg:px-0',
+  xl: 'sm:-mx-8 sm:scroll-px-8 sm:px-8 xl:mx-0 xl:grid xl:overflow-visible xl:px-0',
 }[until];
-const controls = { sm: 'sm:hidden', md: 'md:hidden', lg: 'lg:hidden' }[until];
+const controls = { sm: 'sm:hidden', md: 'md:hidden', lg: 'lg:hidden', xl: 'xl:hidden' }[until];
 ---
 
 <div data-slider role="region" aria-roledescription="carrusel" aria-label={label}>

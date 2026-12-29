@@ -3,6 +3,7 @@ import Hero from '@/components/Hero.astro';
 import Lineup from '@/components/Lineup.astro';
 import Marquee from '@/components/Marquee.astro';
 import Process from '@/components/Process.astro';
+import Serves from '@/components/Serves.astro';
 import Stats from '@/components/Stats.astro';
 import Wave from '@/components/Wave.astro';
 import MainLayout from '@/layouts/MainLayout.astro';
@@ -21,6 +22,7 @@ const flavors = await getFlavors();
   <Wave flip />
   <Process />
   <Stats />
+  <Serves />
   <section class="wrap py-20" aria-labelledby="lineup-title">
     <h2 id="lineup-title" class="title mb-12" data-split>La familia completa</h2>
     <Lineup flavors={flavors} />

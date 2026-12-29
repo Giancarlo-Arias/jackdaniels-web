@@ -1,0 +1,18 @@
+---
+import Rail from '@/components/Rail.astro';
+import alambique from '@/assets/history/alambique.webp';
+import cata from '@/assets/serves/rocks.webp';
+import bodega from '@/assets/visit/bodega.webp';
+import manantial from '@/assets/visit/manantial.webp';
+import quema from '@/assets/visit/quema.webp';
+
+const stops = [
+  { mark: '01', title: 'El manantial', text: 'Cave Spring, el agua de cada gota.', image: manantial, alt: 'Manantial que cae dentro de una cueva de piedra con musgo' },
+  { mark: '02', title: 'La quema', text: 'Arce ardiendo para hacer carbón.', image: quema, alt: 'Pilas de madera de arce ardiendo' },
+  { mark: '03', title: 'Los alambiques', text: 'Tanques y columnas de cobre.', image: alambique, alt: 'Alambique de cobre' },
+  { mark: '04', title: 'La bodega', text: 'Caben más de 20 000 en una sola.', image: bodega, alt: 'Barricas apiladas en estantes de madera' },
+  { mark: '05', title: 'La cata', text: 'Probar donde se hace.', image: cata, alt: 'Vaso bajo con whiskey y hielo' },
+];
+---
+
+<Rail id="visit-title" title={['Recorre la', 'destilería']} label="Recorrido por la destilería" lead="En Lynchburg hay visitas guiadas de unas dos horas, con cata al final." stops={stops} order={2} wide />

@@ -56,7 +56,7 @@ src/
 
 `pnpm build` deja el sitio en `dist/`. Antes de publicarlo:
 
-- Agrega tu dirección en `site` dentro de `astro.config.ts`, para que la miniatura se vea al compartir el enlace.
+- La dirección publicada está en `site`, dentro de `astro.config.ts`. Cámbiala si usas otro dominio, para que la miniatura se vea al compartir el enlace.
 - El sitio tiene `noindex` para que no aparezca en buscadores.
 
 ## Créditos
