@@ -1,0 +1,23 @@
+---
+import Slider from '@/components/Slider.astro';
+
+const stats = [
+  { value: 1866, suffix: '', text: 'El año que figura en la etiqueta. Los registros también apuntan a 1875.' },
+  { value: 1897, suffix: '', text: 'Desde entonces se embotella en su botella cuadrada.' },
+  { value: 80, suffix: '%', text: 'De maíz en la receta, junto a centeno y cebada malteada.' },
+  { value: 3, suffix: ' m', text: 'De carbón de arce que atraviesa cada gota, aproximadamente.' },
+];
+---
+
+<section class="wrap py-20">
+  <Slider label="Datos de la destilería" names={stats.map((stat) => `${stat.value}${stat.suffix}`)} until="lg" track="lg:grid-cols-4 lg:gap-4">
+    {stats.map((stat, index) => (
+      <li class="panel flex w-[78%] shrink-0 snap-start flex-col p-6 sm:w-[46%] lg:w-auto" data-reveal data-delay={index * 0.1}>
+        <p class="font-display text-7xl leading-none font-black text-accent sm:text-8xl">
+          <span data-count={stat.value}>{stat.value}</span><span>{stat.suffix}</span>
+        </p>
+        <p class="mt-3 text-ink/80">{stat.text}</p>
+      </li>
+    ))}
+  </Slider>
+</section>

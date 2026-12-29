@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+import Slider from '@/components/Slider.astro';
+import type { Flavor } from '@/scripts/flavors';
+
+type Props = { flavors: Flavor[]; heading?: 'h2' | 'h3' };
+const { flavors, heading: Heading = 'h3' } = Astro.props;
+---
+
+<Slider label="Botellas" names={flavors.map((flavor) => flavor.name)} until="sm" track="sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+    {flavors.map((flavor, index) => (
+      <li class="w-[80%] shrink-0 snap-start sm:w-auto" aria-label={`${index + 1} de ${flavors.length}`} data-reveal data-delay={(index % 4) * 0.08}>
+        <a
+          href={`/sabores/${flavor.id}`}
+          class="group relative flex h-full flex-col overflow-clip rounded-3xl border border-ink/15 p-4 transition-[translate,border-color] duration-300 hover:-translate-y-1 hover:border-ink/50"
+          style={`background:radial-gradient(120% 80% at 50% 20%, ${flavor.theme.glow}55, ${flavor.theme.bg} 45%, ${flavor.theme.deep});color:${flavor.theme.ink}`}
+        >
+          <span aria-hidden="true" class="giant absolute top-[22%] left-1/2 -translate-x-1/2 text-8xl opacity-15">{flavor.word}</span>
+          <div class="relative h-96" transition:name={`bottle-${flavor.id}`}>
+            <Image src={flavor.render} alt={`Botella de ${flavor.name}`} widths={[240, 360, 640]} sizes="(min-width: 1536px) 17vw, (min-width: 640px) 20rem, 70vw" class="size-full object-contain transition-[scale,rotate] duration-500 group-hover:scale-[1.06] group-hover:-rotate-3" />
+          </div>
+          <Heading class="mt-3 text-3xl leading-none">{flavor.name}</Heading>
+          <p class="mt-1 text-sm opacity-80">{flavor.kind} · {flavor.abv}% vol.</p>
+        </a>
+      </li>
+    ))}
+</Slider>

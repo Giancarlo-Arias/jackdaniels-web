@@ -1,0 +1,48 @@
+---
+import { Image } from 'astro:assets';
+import Marquee from '@/components/Marquee.astro';
+import Process from '@/components/Process.astro';
+import Slider from '@/components/Slider.astro';
+import Stats from '@/components/Stats.astro';
+import Wave from '@/components/Wave.astro';
+import MainLayout from '@/layouts/MainLayout.astro';
+import { getFlavors } from '@/scripts/flavors';
+
+const flavors = await getFlavors();
+const pick = (id: string) => flavors.find((flavor) => flavor.id === id)!;
+const moments = [
+  { year: '1866', title: 'La fecha de la etiqueta', text: 'La botella dice “Est. & Reg. in 1866”. El año exacto de fundación se discute: otros registros señalan 1875.', flavor: pick('old-no-7') },
+  { year: '1897', title: 'La botella cuadrada', text: 'La forma que la distingue en cualquier estante empieza a usarse a finales del siglo XIX.', flavor: pick('gentleman-jack') },
+  { year: '1956', title: 'Nuevos dueños', text: 'Brown-Forman adquiere la destilería, que sigue produciendo en Lynchburg.', flavor: pick('bonded') },
+  { year: '1972', title: 'Patrimonio', text: 'La destilería entra en el Registro Nacional de Lugares Históricos de Estados Unidos.', flavor: pick('single-barrel') },
+];
+---
+
+<MainLayout title="Historia | Jack Daniel's" description="Lynchburg, el carbón de arce y las fechas que marcan a la destilería.">
+  <section class="wrap pt-40 pb-12">
+    <h1 class="title max-w-[12ch]" data-split>Un pueblo pequeño, un whiskey conocido</h1>
+    <p class="lead mt-6" data-reveal>La destilería está en Lynchburg, en el condado de Moore, Tennessee. Lo que la distingue ocurre antes de la barrica: el suavizado en carbón.</p>
+  </section>
+  <Marquee words={['1866', 'Lynchburg', '1897', 'Moore County']} />
+  <section class="wrap py-16">
+    <Slider label="Línea de tiempo" names={moments.map((moment) => moment.year)} until="md" track="md:gap-0">
+      {moments.map((moment, index) => (
+        <li data-world={JSON.stringify(moment.flavor.theme)} class="grid w-[86%] shrink-0 snap-start grid-cols-1 content-start items-center gap-4 rounded-3xl border border-ink/12 bg-deep/45 p-6 sm:w-[60%] md:w-auto md:grid-cols-2 md:gap-8 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:py-16">
+          <div class:list={[index % 2 && 'md:order-2']}>
+            <p class="giant text-[clamp(6rem,17vw,15rem)] text-accent" data-reveal={index % 2 ? 'right' : 'left'}>{moment.year}</p>
+            <h2 class="mt-4 text-5xl leading-none" data-split="chars">{moment.title}</h2>
+            <p class="lead mt-4" data-reveal>{moment.text}</p>
+          </div>
+          <div class="h-72 overflow-clip md:h-[28rem]" data-reveal="scale">
+            <div data-parallax="0.08" class="size-full">
+              <Image src={moment.flavor.render} alt={`Botella de ${moment.flavor.name}`} widths={[320, 640]} sizes="(min-width: 1536px) 26vw, (min-width: 768px) 30rem, 80vw" class="bob size-full object-contain" />
+            </div>
+          </div>
+        </li>
+      ))}
+    </Slider>
+  </section>
+  <Wave />
+  <Process />
+  <Stats />
+</MainLayout>

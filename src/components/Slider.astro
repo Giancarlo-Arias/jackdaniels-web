@@ -1,0 +1,84 @@
+---
+type Props = { label: string; names: string[]; until: 'sm' | 'md' | 'lg'; track?: string };
+const { label, names, until, track } = Astro.props;
+const layout = {
+  sm: 'sm:mx-0 sm:grid sm:overflow-visible sm:px-0',
+  md: 'sm:-mx-8 sm:scroll-px-8 sm:px-8 md:mx-0 md:grid md:overflow-visible md:px-0',
+  lg: 'sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:overflow-visible lg:px-0',
+}[until];
+const controls = { sm: 'sm:hidden', md: 'md:hidden', lg: 'lg:hidden' }[until];
+---
+
+<div data-slider role="region" aria-roledescription="carrusel" aria-label={label}>
+  <ul
+    data-track
+    tabindex="0"
+    class:list={['-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain px-5 [scrollbar-width:none] motion-safe:scroll-smooth', layout, track]}
+  >
+    <slot />
+  </ul>
+  <div class:list={['mt-4 flex items-center justify-center gap-2', controls]}>
+    <button type="button" data-step="-1" aria-label="Anterior" class="grid size-11 place-items-center rounded-full border border-accent/50 bg-accent/15 text-xl text-accent transition-[background-color,color,scale] duration-200 enabled:hover:bg-accent enabled:hover:text-deep enabled:active:scale-[0.94] disabled:opacity-35">‹</button>
+    <div class="flex">
+      {names.map((name, index) => (
+        <button type="button" data-dot={index} aria-label={`Ir a ${name}`} aria-current={index === 0 ? 'true' : undefined} class="group/dot grid h-11 w-6 place-items-center">
+          <span class="h-2 w-2 rounded-full bg-ink/35 transition-[width,background-color] group-aria-[current=true]/dot:w-5 group-aria-[current=true]/dot:bg-accent"></span>
+        </button>
+      ))}
+    </div>
+    <button type="button" data-step="1" aria-label="Siguiente" class="grid size-11 place-items-center rounded-full border border-accent/50 bg-accent/15 text-xl text-accent transition-[background-color,color,scale] duration-200 enabled:hover:bg-accent enabled:hover:text-deep enabled:active:scale-[0.94] disabled:opacity-35">›</button>
+  </div>
+  <p class="sr-only" role="status" aria-live="polite"></p>
+</div>
+
+<script>
+  import { applyTheme, type Theme } from '@/scripts/theme';
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-slider]').forEach((slider) => {
+      const track = slider.querySelector<HTMLElement>('[data-track]')!;
+      const slides = [...track.children] as HTMLElement[];
+      const dots = [...slider.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+      const [back, forward] = [...slider.querySelectorAll<HTMLButtonElement>('[data-step]')];
+      const status = slider.querySelector('[role="status"]')!;
+      let current = 0;
+      let target: number | undefined;
+      let waiting = 0;
+      let settle = 0;
+
+      const offset = (index: number) => slides[index]!.offsetLeft - slides[0]!.offsetLeft;
+      const paint = () => {
+        waiting = 0;
+        const end = track.scrollWidth - track.clientWidth;
+        const next = track.scrollLeft >= end - 4 ? slides.length - 1 : slides.reduce((best, _, i) => (Math.abs(offset(i) - track.scrollLeft) < Math.abs(offset(best) - track.scrollLeft) ? i : best), 0);
+        if (next !== current) {
+          current = next;
+          const world = slides[current]!.dataset.world;
+          if (world) applyTheme(JSON.parse(world) as Theme);
+        }
+        dots.forEach((dot, i) => (i === current ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current')));
+        if (current === 0 && document.activeElement === back) forward!.focus();
+        if (current === slides.length - 1 && document.activeElement === forward) back!.focus();
+        back!.disabled = current === 0;
+        forward!.disabled = current === slides.length - 1;
+      };
+      const go = (index: number) => {
+        target = Math.max(0, Math.min(slides.length - 1, index));
+        track.scrollTo({ left: offset(target) });
+      };
+
+      track.addEventListener('scroll', () => {
+        waiting ||= requestAnimationFrame(paint);
+        clearTimeout(settle);
+        settle = window.setTimeout(() => {
+          target = undefined;
+          status.textContent = `${current + 1} de ${slides.length}`;
+        }, 200);
+      }, { passive: true });
+      dots.forEach((dot, i) => dot.addEventListener('click', () => go(i)));
+      back!.addEventListener('click', () => go((target ?? current) - 1));
+      forward!.addEventListener('click', () => go((target ?? current) + 1));
+      back!.disabled = true;
+    });
+  });
+</script>

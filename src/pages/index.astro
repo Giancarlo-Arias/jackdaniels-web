@@ -1,0 +1,28 @@
+---
+import Hero from '@/components/Hero.astro';
+import Lineup from '@/components/Lineup.astro';
+import Marquee from '@/components/Marquee.astro';
+import Process from '@/components/Process.astro';
+import Stats from '@/components/Stats.astro';
+import Wave from '@/components/Wave.astro';
+import MainLayout from '@/layouts/MainLayout.astro';
+import { getFlavors } from '@/scripts/flavors';
+
+const flavors = await getFlavors();
+---
+
+<MainLayout title="Jack Daniel's | Concepto 3D" description="Recorre en 3D las botellas y sabores de Jack Daniel's, desde Old No. 7 hasta Single Barrel.">
+  <Hero flavors={flavors} />
+  <Wave />
+  <div class="bg-deep/40 py-6">
+    <Marquee words={['Lynchburg', 'Tennessee', 'Sour mash']} />
+    <Marquee words={['Gota a gota', 'Carbón de arce', 'Roble']} direction={1} />
+  </div>
+  <Wave flip />
+  <Process />
+  <Stats />
+  <section class="wrap py-20" aria-labelledby="lineup-title">
+    <h2 id="lineup-title" class="title mb-12" data-split>La familia completa</h2>
+    <Lineup flavors={flavors} />
+  </section>
+</MainLayout>

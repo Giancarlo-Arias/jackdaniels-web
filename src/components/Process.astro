@@ -1,0 +1,25 @@
+---
+import Slider from '@/components/Slider.astro';
+
+const steps = [
+  { title: 'Grano y agua', text: 'Maíz 80%, centeno 12% y cebada malteada 8%, fermentados y destilados en alambiques de cobre.' },
+  { title: 'Carbón de arce', text: 'El destilado gotea a través de unos 3 metros de carbón de arce azucarero antes de tocar la madera.' },
+  { title: 'Roble nuevo', text: 'Reposa en barricas nuevas y tostadas por dentro. De ahí salen el color y buena parte del sabor.' },
+];
+---
+
+<section data-live class="wrap py-24 lg:py-32" aria-labelledby="process-title">
+  <h2 id="process-title" class="title" data-split>Cómo se hace</h2>
+  <p class="mt-4 max-w-[46ch] text-ink/85" data-reveal>Tres pasos, desde el grano hasta la botella.</p>
+  <div class="mt-12">
+    <Slider label="Pasos de producción" names={steps.map((step) => step.title)} until="md" track="md:grid-cols-3 md:gap-5">
+      {steps.map((step, index) => (
+        <li class="panel flex w-[84%] shrink-0 snap-start flex-col gap-4 p-6 sm:w-[46%] md:w-auto" data-reveal data-delay={index * 0.1}>
+          <span aria-hidden="true" class="font-display text-6xl leading-none font-black text-accent">{index + 1}</span>
+          <h3 class="text-3xl leading-none">{step.title}</h3>
+          <p class="text-ink/85">{step.text}</p>
+        </li>
+      ))}
+    </Slider>
+  </div>
+</section>

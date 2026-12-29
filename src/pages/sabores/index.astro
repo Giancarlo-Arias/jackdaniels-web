@@ -1,0 +1,19 @@
+---
+import Lineup from '@/components/Lineup.astro';
+import Marquee from '@/components/Marquee.astro';
+import Wave from '@/components/Wave.astro';
+import MainLayout from '@/layouts/MainLayout.astro';
+import { getFlavors } from '@/scripts/flavors';
+
+const flavors = await getFlavors();
+---
+
+<MainLayout title="Sabores | Jack Daniel's" description="Los ocho sabores y expresiones: whiskey clásico, licores y botellas especiales.">
+  <section class="wrap pt-36 pb-16">
+    <h1 class="title max-w-[12ch]" data-split>Ocho botellas, ocho caracteres</h1>
+    <p class="lead mt-6 mb-12" data-reveal>Desde el clásico de etiqueta negra hasta los licores de fruta y las botellas de una sola barrica.</p>
+    <Lineup flavors={flavors} heading="h2" />
+  </section>
+  <Marquee words={flavors.map((flavor) => flavor.word)} />
+  <Wave />
+</MainLayout>

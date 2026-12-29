@@ -1,0 +1,15 @@
+<canvas id="backdrop" aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 h-lvh w-full" transition:persist="backdrop"></canvas>
+
+<script>
+  import { startBackdrop } from '@/scripts/backdrop';
+  import { pageTheme } from '@/scripts/theme';
+
+  document.addEventListener('astro:page-load', () => {
+    const canvas = document.querySelector<HTMLCanvasElement>('#backdrop');
+    if (!canvas || canvas.dataset.started) return;
+    canvas.dataset.started = '1';
+    startBackdrop(canvas);
+    const theme = pageTheme();
+    if (theme) dispatchEvent(new CustomEvent('theme', { detail: theme }));
+  });
+</script>

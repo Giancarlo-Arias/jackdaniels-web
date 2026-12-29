@@ -1,0 +1,27 @@
+<dialog data-age-gate closedby="none" aria-labelledby="age-title" class="panel m-auto w-[min(32rem,calc(100%-2rem))] bg-deep p-8 text-center text-ink sm:p-10">
+  <h1 id="age-title" class="text-5xl leading-none">¿Eres mayor de edad?</h1>
+  <p data-age-text class="mx-auto mt-4 max-w-[36ch] text-ink/80">Este sitio habla de bebidas alcohólicas. Confirma que tienes la edad legal para beber en tu país.</p>
+  <div data-age-actions class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+    <button type="button" data-age-yes autofocus class="btn-solid">Sí, soy mayor</button>
+    <button type="button" data-age-no class="btn-ghost">No todavía</button>
+  </div>
+</dialog>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-age-gate]');
+    if (!dialog || localStorage.getItem('jd-age') === '1') return;
+    dialog.showModal();
+    document.dispatchEvent(new Event('lock-scroll'));
+    dialog.addEventListener('cancel', (event) => event.preventDefault());
+    dialog.querySelector('[data-age-yes]')?.addEventListener('click', () => {
+      localStorage.setItem('jd-age', '1');
+      dialog.close();
+      document.dispatchEvent(new Event('unlock-scroll'));
+    });
+    dialog.querySelector('[data-age-no]')?.addEventListener('click', () => {
+      dialog.querySelector('[data-age-text]')!.textContent = 'Gracias por tu honestidad. Vuelve cuando tengas la edad legal.';
+      dialog.querySelector('[data-age-actions]')?.remove();
+    });
+  });
+</script>

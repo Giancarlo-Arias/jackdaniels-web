@@ -1,0 +1,17 @@
+---
+type Props = { flip?: boolean };
+const { flip = false } = Astro.props;
+const shape = 'M0 60C150 110 300 10 450 60S750 110 900 60s300-50 450 0 300 50 450 0 300-50 450 0 300 50 450 0 150-25 150-25V140H0Z';
+---
+
+<div aria-hidden="true" data-live class:list={['pointer-events-none relative h-20 overflow-clip sm:h-32', flip && 'rotate-180']}>
+  <svg viewBox="0 0 1800 140" preserveAspectRatio="none" class="drift absolute bottom-0 left-0 h-full w-[200%] fill-glow/25" style="--speed: 14s">
+    <path d={shape}></path>
+  </svg>
+  <svg viewBox="0 0 1800 140" preserveAspectRatio="none" class="drift absolute bottom-0 left-0 h-3/4 w-[200%] fill-glow/25" style="--speed: 22s">
+    <path d={shape}></path>
+  </svg>
+  <svg viewBox="0 0 1800 140" preserveAspectRatio="none" class="drift absolute bottom-0 left-0 h-1/2 w-[200%] fill-deep/70" style="--speed: 30s">
+    <path d={shape}></path>
+  </svg>
+</div>

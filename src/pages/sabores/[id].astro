@@ -1,0 +1,68 @@
+---
+import BottleStage from '@/components/BottleStage';
+import Marquee from '@/components/Marquee.astro';
+import Meters from '@/components/Meters.astro';
+import Slider from '@/components/Slider.astro';
+import Wave from '@/components/Wave.astro';
+import MainLayout from '@/layouts/MainLayout.astro';
+import { getFlavors, toBottle, type Flavor } from '@/scripts/flavors';
+
+export async function getStaticPaths() {
+  const flavors = await getFlavors();
+  return flavors.map((flavor, index) => ({
+    params: { id: flavor.id },
+    props: {
+      flavor,
+      previous: flavors[(index - 1 + flavors.length) % flavors.length]!,
+      next: flavors[(index + 1) % flavors.length]!,
+    },
+  }));
+}
+
+type Props = { flavor: Flavor; previous: Flavor; next: Flavor };
+const { flavor, previous, next } = Astro.props;
+---
+
+<MainLayout title={`${flavor.name} | Jack Daniel's`} description={flavor.tagline} theme={flavor.theme}>
+  <section class="relative overflow-clip pt-24">
+    <p aria-hidden="true" class="absolute inset-x-0 top-28 flex justify-center">
+      <span class="giant text-[clamp(7rem,28vw,28rem)] text-ink/12" data-reveal="scale">{flavor.word}</span>
+    </p>
+    <div class="wrap relative grid grid-cols-1 items-center gap-8 lg:min-h-[calc(100svh-6rem)] lg:grid-cols-2">
+      <div class="h-[60svh] lg:h-[84svh]" transition:name={`bottle-${flavor.id}`}>
+        <BottleStage client:load bottles={[toBottle(flavor)]} />
+      </div>
+      <div class="pb-12">
+        <p class="font-semibold text-accent" data-reveal>{flavor.kind} · {flavor.abv}% vol.</p>
+        <h1 class="title mt-3" data-split="chars">{flavor.name}</h1>
+        <p class="lead mt-5" data-reveal data-delay="0.15">{flavor.tagline}</p>
+        <Meters flavor={flavor} />
+        <a href="/sabores" class="btn-ghost mt-8" data-reveal data-delay="0.2">Todos los sabores</a>
+      </div>
+    </div>
+  </section>
+  <Wave />
+  <section class="wrap py-20">
+    <Slider label="Detalles de la botella" names={['La historia', 'En nariz y boca', 'Cómo servirlo']} until="md" track="md:grid-cols-3 md:gap-4">
+      <li class="panel w-[84%] shrink-0 snap-start p-7 sm:w-[46%] md:w-auto" data-reveal>
+        <h2 class="text-4xl leading-none" data-split="chars">La historia</h2>
+        <p class="mt-4 text-ink/85">{flavor.story}</p>
+      </li>
+      <li class="panel w-[84%] shrink-0 snap-start p-7 sm:w-[46%] md:w-auto" data-reveal data-delay="0.1">
+        <h2 class="text-4xl leading-none" data-split="chars">En nariz y boca</h2>
+        <ul class="mt-4 grid gap-2">
+          {flavor.notes.map((note) => <li class="border-b border-ink/15 pb-2 font-display text-3xl font-bold uppercase">{note}</li>)}
+        </ul>
+      </li>
+      <li class="panel w-[84%] shrink-0 snap-start p-7 sm:w-[46%] md:w-auto" data-reveal data-delay="0.2">
+        <h2 class="text-4xl leading-none" data-split="chars">Cómo servirlo</h2>
+        <p class="mt-4 text-ink/85">{flavor.serve}</p>
+      </li>
+    </Slider>
+  </section>
+  <Marquee words={flavor.notes} />
+  <nav class="wrap flex flex-wrap justify-between gap-3 py-10" aria-label="Otros sabores">
+    <a href={`/sabores/${previous.id}`} class="btn-ghost" data-reveal="left">Anterior: {previous.name}</a>
+    <a href={`/sabores/${next.id}`} class="btn-solid" data-reveal="right">Siguiente: {next.name}</a>
+  </nav>
+</MainLayout>

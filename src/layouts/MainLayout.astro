@@ -1,0 +1,56 @@
+---
+import { Font } from 'astro:assets';
+import { ClientRouter } from 'astro:transitions';
+import cover from '@/assets/brand/portada.jpg';
+import AgeGate from '@/components/AgeGate.astro';
+import Backdrop from '@/components/Backdrop.astro';
+import Footer from '@/components/Footer.astro';
+import Nav from '@/components/Nav.astro';
+import type { Theme } from '@/scripts/theme';
+import '@/styles/global.css';
+
+type Props = { title: string; description: string; theme?: Theme };
+
+const house: Theme = { bg: '#14100d', deep: '#050403', glow: '#d0791c', accent: '#e8a84c', ink: '#f6efe2' };
+const { title, description, theme = house } = Astro.props;
+const style = Object.entries(theme).map(([key, value]) => `--${key}:${value}`).join(';');
+---
+
+<!doctype html>
+<html lang="es" style={style}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content={theme.deep} />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(cover.src, Astro.site ?? Astro.url)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--font-big" preload />
+    <Font cssVariable="--font-instrument" preload />
+    <ClientRouter />
+  </head>
+  <body data-theme={JSON.stringify(theme)}>
+    <a href="#contenido" class="btn-solid fixed top-3 left-3 z-50 -translate-y-24 focus:translate-y-0">Saltar al contenido</a>
+    <Backdrop />
+    <Nav />
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <AgeGate />
+    <script>
+      import '@/scripts/motion';
+    </script>
+  </body>
+</html>

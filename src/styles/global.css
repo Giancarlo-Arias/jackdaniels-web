@@ -1,0 +1,85 @@
+@import 'tailwindcss';
+
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #14100d; }
+@property --deep { syntax: '<color>'; inherits: true; initial-value: #050403; }
+@property --glow { syntax: '<color>'; inherits: true; initial-value: #d0791c; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #e8a84c; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #f6efe2; }
+
+@theme inline {
+  --font-display: var(--font-big);
+  --font-sans: var(--font-instrument);
+  --color-bg: var(--bg);
+  --color-deep: var(--deep);
+  --color-glow: var(--glow);
+  --color-accent: var(--accent);
+  --color-ink: var(--ink);
+}
+
+:root {
+  color-scheme: dark;
+  transition: --bg 0.8s, --deep 0.8s, --glow 0.8s, --accent 0.8s, --ink 0.8s;
+}
+
+@layer base {
+  html { background: var(--deep); font-size: clamp(100%, min(0.8333vw, 1.4815vh), 200%); }
+  body { @apply bg-transparent font-sans text-ink antialiased; overflow-x: clip; }
+  main, footer { overflow-x: clip; }
+  h1, h2, h3 { @apply font-display uppercase; text-wrap: balance; font-weight: 900; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  ::selection { background: var(--accent); color: var(--deep); }
+}
+
+@layer components {
+  .poster {
+    --focus: 160cqw;
+    position: absolute;
+    left: 50%;
+    top: calc(50% + var(--y) * min(11.52cqh, var(--focus) / 5.2));
+    height: calc(var(--h) * min(11.52cqh, var(--focus) / 5.2));
+    width: auto;
+    max-width: none;
+    translate: -50% -50%;
+    transition: opacity 0.6s ease;
+  }
+  .poster-hero { --focus: 99.2cqw; }
+  @media (width >= 40rem) {
+    .poster-hero { --focus: 83.2cqw; }
+  }
+
+  .wrap { @apply mx-auto w-full max-w-[84rem] px-5 sm:px-8; }
+  .title { font-size: clamp(2.75rem, 1.5rem + 5.5vw, 6.5rem); line-height: 0.92; }
+  .lead { @apply max-w-[46ch] text-lg leading-relaxed text-ink/85; }
+  .btn-solid, .btn-ghost { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 py-3 text-base font-semibold transition-[background-color,border-color,color,box-shadow,scale] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]; }
+  .btn-solid { @apply bg-accent text-deep hover:brightness-110 shadow-[inset_0_1px_0_rgb(255_255_255/0.45),0_14px_32px_-16px_var(--color-accent)] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_18px_38px_-14px_var(--color-accent)]; }
+  .btn-ghost { @apply border border-accent/45 bg-accent/12 text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] backdrop-blur-md hover:border-accent hover:bg-accent/28; }
+  .split-line-mask, .split-word-mask { padding-block: 0.2em; margin-block: -0.2em; }
+  .panel { @apply rounded-3xl border border-ink/12 bg-deep/45 backdrop-blur-md; }
+  .giant { @apply pointer-events-none select-none font-display uppercase; font-weight: 900; line-height: 0.8; white-space: nowrap; }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-split], [data-reveal] { visibility: hidden; }
+}
+
+@keyframes drift { to { transform: translateX(-50%); } }
+@keyframes bob { 50% { translate: 0 -12px; } }
+@keyframes drip { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(150px); opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .drift { animation: drift var(--speed, 18s) linear infinite; }
+  .bob { animation: bob 6s ease-in-out infinite; }
+  .drip { animation: drip 2.4s cubic-bezier(0.5, 0, 0.9, 0.6) infinite; }
+}
+
+[data-offscreen] :is(.drift, .bob, .drip) { animation-play-state: paused; }
+
+::view-transition-old(root) { animation: 0.25s ease both fade-out; }
+::view-transition-new(root) { animation: 0.45s ease 0.1s both fade-in; }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+::view-transition-old(*), ::view-transition-new(*) { object-fit: contain; }
+
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(0 0 0 / 0.8); backdrop-filter: blur(10px); }

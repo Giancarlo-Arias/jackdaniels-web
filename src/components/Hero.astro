@@ -1,0 +1,163 @@
+---
+import BottleStage from '@/components/BottleStage';
+import { toBottle, type Flavor } from '@/scripts/flavors';
+
+type Props = { flavors: Flavor[] };
+const { flavors } = Astro.props;
+const first = flavors[0]!;
+const offset = (index: number) => ((index + 3) % flavors.length) - 3;
+---
+
+<section class="relative grid min-h-svh grid-cols-[minmax(0,1fr)] overflow-clip pt-20" data-hero>
+  <div class="wrap relative grid grid-cols-[minmax(0,1fr)] items-center gap-x-8 gap-y-6 pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+    <div class="@container relative z-10 min-w-0 max-lg:order-2 max-lg:text-center">
+      <h1 class="title text-[clamp(2.75rem,17cqi,8.5rem)]!" data-split>Tennessee en cada gota</h1>
+      <p class="lead mt-5 max-lg:mx-auto" data-reveal data-delay="0.25">Ocho botellas, una misma destilería en Lynchburg. Gíralas, compáralas y encuentra la tuya.</p>
+      <div class="mt-7 flex flex-wrap gap-3 max-lg:justify-center" data-reveal data-delay="0.35">
+        <a href="/sabores" class="btn-solid group">
+          Ver los sabores
+          <svg viewBox="0 0 16 16" class="size-4 transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+        <a href="/historia" class="btn-ghost">Cómo se hace</a>
+      </div>
+    </div>
+
+    <div class="min-w-0 max-lg:order-1" role="region" aria-roledescription="carrusel" aria-label="Elegir botella">
+      <div class="relative h-[48svh] [container-type:size] lg:h-[calc(100svh-16.5rem)]">
+        <p aria-hidden="true" class="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center">
+          <span data-hero-word data-reveal="scale" class="giant text-[clamp(6rem,15vw,16rem)] text-ink/10">{first.word}</span>
+        </p>
+        <span aria-hidden="true" class="absolute inset-x-[20%] top-[12%] bottom-[8%] rounded-[50%] bg-glow/30 blur-3xl"></span>
+
+        {flavors.map((flavor, index) => (
+          <button
+            type="button"
+            class="shelf"
+            data-pick={flavor.id}
+            data-offset={offset(index)}
+            data-info={JSON.stringify({ name: flavor.name, word: flavor.word, tag: flavor.tagline, theme: flavor.theme })}
+            style={`--o:${offset(index)}`}
+            aria-label={`Ver ${flavor.name}`}
+          >
+            <img src={toBottle(flavor).poster} alt="" class="side-poster" style={`--h:${toBottle(flavor).posterHeight};--y:${toBottle(flavor).posterShift}`} />
+          </button>
+        ))}
+
+        <div data-hero-stage class="absolute inset-0 z-10">
+          <div class="size-full" data-reveal="scale" data-delay="0.1">
+            <BottleStage client:load stage="hero" bottles={flavors.map(toBottle)} />
+          </div>
+        </div>
+      </div>
+
+      <div class="relative z-10 mt-3 flex items-center justify-center gap-3 sm:gap-5">
+        <button type="button" data-turn="-1" aria-label="Sabor anterior" class="arrow">
+          <svg viewBox="0 0 16 16" class="size-5" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+        <a data-hero-link href={`/sabores/${first.id}`} class="group min-h-11 min-w-0 flex-1 text-center sm:max-w-sm" aria-live="polite">
+          <span data-hero-count class="block text-xs font-semibold text-accent tabular-nums">1 / {flavors.length}</span>
+          <span aria-hidden="true" class="mx-auto mt-1.5 mb-2 block h-0.5 w-24 overflow-clip rounded-full bg-ink/15">
+            <span data-hero-bar class="block h-full rounded-full bg-accent transition-[translate] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none" style={`width:${100 / flavors.length}%`}></span>
+          </span>
+          <span data-hero-name class="block font-display text-3xl leading-none font-black uppercase sm:text-4xl">{first.name}</span>
+          <span data-hero-tag class="mt-1 line-clamp-2 block min-h-10 text-sm text-ink/80">{first.tagline}</span>
+          <span class="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold group-hover:text-accent">
+            Conocer esta botella
+            <svg viewBox="0 0 16 16" class="size-3.5 transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </span>
+        </a>
+        <button type="button" data-turn="1" aria-label="Sabor siguiente" class="arrow">
+          <svg viewBox="0 0 16 16" class="size-5" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  @reference '../styles/global.css';
+
+  .shelf {
+    @apply absolute top-1/2 h-[56%] w-[22%] cursor-pointer rounded-3xl;
+    left: calc(50% + var(--o) * 40cqw);
+    translate: -50% -50%;
+    opacity: 0.6;
+    filter: brightness(0.75);
+  }
+  .side-poster {
+    --unit: min(11.52cqh, 99.2cqw / 5.2);
+    position: absolute;
+    left: 50%;
+    top: calc(50% + var(--y) * var(--unit) / 2);
+    height: calc(var(--h) * var(--unit) / 2);
+    width: auto;
+    max-width: none;
+    translate: -50% -50%;
+    transition: opacity 0.6s ease;
+  }
+  .shelf:is([data-offset='1'], [data-offset='-1']) { z-index: 20; }
+  .shelf:not([data-offset='1'], [data-offset='-1']) { visibility: hidden; }
+  [data-live] .shelf { opacity: 1; filter: none; }
+  [data-live] .side-poster { opacity: 0; }
+  .arrow {
+    @apply grid size-14 shrink-0 cursor-pointer place-items-center rounded-full border border-accent/50 bg-accent/15 text-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_12px_30px_-14px_rgb(0_0_0/0.9)] backdrop-blur-md transition-[background-color,border-color,color,scale] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-accent hover:bg-accent hover:text-deep active:scale-[0.94];
+  }
+  .arrow svg { transition: translate 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
+  @media (hover: hover) and (pointer: fine) {
+    .arrow[data-turn='-1']:hover svg { translate: -2px 0; }
+    .arrow[data-turn='1']:hover svg { translate: 2px 0; }
+  }
+
+  @media (width >= 40rem) {
+    .shelf { left: calc(50% + var(--o) * 38cqw); }
+    .side-poster { --unit: min(11.52cqh, 83.2cqw / 5.2); }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { applyTheme } from '@/scripts/theme';
+
+  document.addEventListener('astro:page-load', () => {
+    const hero = document.querySelector<HTMLElement>('[data-hero]');
+    if (!hero) return;
+    const picks = [...hero.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let active = 0;
+
+    const set = (selector: string, text: string, delay = 0) => {
+      const node = hero.querySelector<HTMLElement>(selector)!;
+      node.textContent = text;
+      if (!reduced) gsap.fromTo(node, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, delay, ease: 'expo.out', overwrite: true });
+    };
+
+    const show = (next: number, direction: number) => {
+      const total = picks.length;
+      active = (next + total) % total;
+      const button = picks[active]!;
+      const word = hero.querySelector<HTMLElement>('[data-hero-word]')!;
+      const id = button.dataset.pick!;
+      const info = JSON.parse(button.dataset.info!);
+      picks.forEach((other, index) => {
+        const place = String(((index - active + total + 3) % total) - 3);
+        other.dataset.offset = place;
+        other.style.setProperty('--o', place);
+      });
+      document.body.dataset.theme = JSON.stringify(info.theme);
+      applyTheme(info.theme);
+      dispatchEvent(new CustomEvent('flavor', { detail: { id, stage: 'hero', direction } }));
+      word.textContent = info.word;
+      if (!reduced) gsap.fromTo(word, { x: 180 * direction, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 1.6, ease: 'power3.out', overwrite: true });
+      set('[data-hero-name]', info.name, 0.25);
+      set('[data-hero-tag]', info.tag, 0.35);
+      set('[data-hero-count]', `${active + 1} / ${total}`);
+      hero.querySelector<HTMLElement>('[data-hero-bar]')!.style.translate = `${active * 100}% 0`;
+      hero.querySelector('[data-hero-link]')!.setAttribute('href', `/sabores/${id}`);
+    };
+
+    picks.forEach((button, index) => button.addEventListener('click', () => show(index, Number(button.dataset.offset) < 0 ? -1 : 1)));
+    hero.querySelectorAll<HTMLButtonElement>('[data-turn]').forEach((button) =>
+      button.addEventListener('click', () => show(active + Number(button.dataset.turn), Number(button.dataset.turn))),
+    );
+  });
+</script>
